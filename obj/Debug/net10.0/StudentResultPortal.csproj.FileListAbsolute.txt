@@ -120,3 +120,4 @@
 /run/media/helloarun/34D2B41CD2B3E072/Learning/Coding Practice/C# Learning/StudentResultPortal/StudentResultPortal/bin/Debug/net10.0/tr/Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
 /run/media/helloarun/34D2B41CD2B3E072/Learning/Coding Practice/C# Learning/StudentResultPortal/StudentResultPortal/bin/Debug/net10.0/zh-Hans/Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
 /run/media/helloarun/34D2B41CD2B3E072/Learning/Coding Practice/C# Learning/StudentResultPortal/StudentResultPortal/bin/Debug/net10.0/zh-Hant/Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
+/run/media/helloarun/34D2B41CD2B3E072/Learning/Coding Practice/C# Learning/StudentResultPortal/StudentResultPortal/obj/Debug/net10.0/StudentResultPortal.sourcelink.json
