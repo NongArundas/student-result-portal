@@ -1,5 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using StudentResultPortal.Data;
+using StudentResultPortal.Repositories.Implementations;
+using StudentResultPortal.Repositories.Interfaces;
+using StudentResultPortal.Services;
+using StudentResultPortal.Services.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,6 +18,11 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(connectionString));
+
+builder.Services.AddScoped<IStudentRepository, StudentRepository>();
+builder.Services.AddScoped<ISubjectRepository, SubjectRepository>();
+builder.Services.AddScoped<IReportRepository, ReportRepository>();
+builder.Services.AddScoped<IStudentService, StudentService>();
 
 var app = builder.Build();
 
