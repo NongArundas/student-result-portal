@@ -1,0 +1,136 @@
+<section class="page dashboard-page">
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">Academic overview</p>
+      <h1>Student report card</h1>
+      <p class="heading-subtitle">A clear view of your results and subject progress.</p>
+    </div>
+  </div>
+
+  <section class="report-banner" aria-labelledby="report-banner-title">
+    <div class="banner-copy">
+      <span class="banner-kicker">Your learning journey</span>
+      <h2 id="report-banner-title">Every result tells a story.</h2>
+      <p>Choose a student and term to see their report card, marks and overall result.</p>
+    </div>
+    <form class="report-filter" (ngSubmit)="loadReportCard()">
+      <label>
+        <span>Student</span>
+        <select
+          name="student"
+          [(ngModel)]="selectedRollNumber"
+          [disabled]="loadingStudents() || students().length === 0"
+          required
+        >
+          @for (student of students(); track student.studentId) {
+            <option [value]="student.rollNumber">{{ student.fullName }} · {{ student.rollNumber }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        <span>Exam term</span>
+        <input name="term" [(ngModel)]="term" maxlength="30" required />
+      </label>
+      <button class="primary-button" type="submit" [disabled]="loadingReport() || loadingStudents() || students().length === 0">
+        @if (loadingReport()) { Loading… } @else { View report }
+        <span aria-hidden="true">→</span>
+      </button>
+    </form>
+  </section>
+
+  @if (loadingStudents()) {
+    <div class="state-card" role="status">Loading students from the API…</div>
+  } @else if (students().length === 0 && !error()) {
+    <div class="state-card">
+      <strong>No students yet</strong>
+      <span>Add a student first to view a report card.</span>
+      <a routerLink="/students">Go to students</a>
+    </div>
+  }
+
+  @if (error()) {
+    <div class="error-banner" role="alert">
+      <span>{{ error() }}</span>
+      <button type="button" aria-label="Dismiss error" (click)="error.set('')">×</button>
+    </div>
+  }
+
+  @if (reportCard(); as report) {
+    <section class="student-heading">
+      <div class="student-avatar" aria-hidden="true">{{ report.fullName.slice(0, 1) }}</div>
+      <div>
+        <h2>{{ report.fullName }}</h2>
+        <p>{{ report.rollNumber }} <span>·</span> Class {{ report.className }} <span>·</span> {{ report.examTerm }}</p>
+      </div>
+      <span class="report-pill" [class.report-pill--fail]="report.summary.resultStatus.toLowerCase() === 'fail'">
+        {{ report.summary.resultStatus }}
+      </span>
+    </section>
+
+    <section class="summary-grid" aria-label="Report card summary">
+      <article class="summary-card summary-card--lilac">
+        <span class="summary-label">Total marks</span>
+        <strong>{{ report.summary.totalObtained }}<small> / {{ report.summary.totalMax }}</small></strong>
+        <span class="summary-note">Marks earned across subjects</span>
+      </article>
+      <article class="summary-card summary-card--sky">
+        <span class="summary-label">Percentage</span>
+        <strong>{{ report.summary.percentage }}<small>%</small></strong>
+        <span class="summary-note">Overall term score</span>
+      </article>
+      <article class="summary-card summary-card--sand">
+        <span class="summary-label">Overall grade</span>
+        <strong>{{ report.summary.overallGrade }}</strong>
+        <span class="summary-note">Based on term results</span>
+      </article>
+      <article class="summary-card summary-card--mint">
+        <span class="summary-label">Subjects</span>
+        <strong>{{ report.subjects.length }}</strong>
+        <span class="summary-note">Included in this report</span>
+      </article>
+    </section>
+
+    <section class="marks-panel">
+      <div class="panel-heading">
+        <div>
+          <h2>Subject marks</h2>
+          <p>Marks and pass status for {{ report.examTerm }}</p>
+        </div>
+        <span class="subject-count">{{ report.subjects.length }} subjects</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <caption class="visually-hidden">Subject results for {{ report.fullName }}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Subject</th>
+              <th scope="col">Code</th>
+              <th scope="col">Marks</th>
+              <th scope="col">Pass marks</th>
+              <th scope="col">Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (subject of report.subjects; track subject.subjectCode) {
+              <tr>
+                <td class="subject-name">{{ subject.subjectName }}</td>
+                <td>{{ subject.subjectCode }}</td>
+                <td><strong>{{ subject.marksObtained }}</strong><span class="muted"> / {{ subject.maxMarks }}</span></td>
+                <td>{{ subject.passMarks }}</td>
+                <td>
+                  <span class="status-badge" [class.status-badge--fail]="subject.status.toLowerCase() === 'fail'">
+                    {{ subject.status }}
+                  </span>
+                </td>
+              </tr>
+            } @empty {
+              <tr><td class="empty-row" colspan="5">No subjects are included in this report.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  } @else if (!loadingStudents() && !loadingReport() && students().length > 0 && !error()) {
+    <div class="state-card">Choose a student and term to load a report card.</div>
+  }
+</section>

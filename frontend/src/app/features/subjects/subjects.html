@@ -1,0 +1,117 @@
+<section class="page feature-page">
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">Academic setup</p>
+      <h1>Subjects</h1>
+      <p class="heading-subtitle">Manage subject codes, maximum marks and pass marks.</p>
+    </div>
+    <button class="primary-button" type="button" (click)="startCreate()">
+      <span aria-hidden="true">＋</span> Add subject
+    </button>
+  </div>
+
+  @if (error() && !modalOpen()) {
+    <div class="alert alert--error" role="alert">{{ error() }} <button type="button" (click)="loadSubjects()">Retry</button></div>
+  }
+  @if (success()) {
+    <div class="alert alert--success" role="status">{{ success() }}</div>
+  }
+
+  <section class="data-panel">
+    <div class="panel-heading">
+      <div>
+        <h2>Subject directory</h2>
+        <p>{{ subjects().length }} records</p>
+      </div>
+      <span class="search-hint">Filter from the search bar above</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <caption class="visually-hidden">Subject directory</caption>
+        <thead>
+          <tr>
+            <th scope="col">Subject code</th>
+            <th scope="col">Subject name</th>
+            <th scope="col">Maximum marks</th>
+            <th scope="col">Pass marks</th>
+            <th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (loading()) {
+            <tr><td class="empty-row" colspan="5">Loading subjects…</td></tr>
+          } @else {
+            @for (subject of filteredSubjects(); track subject.subjectId) {
+              <tr>
+                <td><span class="code-chip">{{ subject.subjectCode }}</span></td>
+                <td class="primary-cell">{{ subject.subjectName }}</td>
+                <td>{{ subject.maxMarks }}</td>
+                <td>{{ subject.passMarks }}</td>
+                <td class="actions-cell"><button class="secondary-button" type="button" (click)="startEdit(subject)">Edit</button></td>
+              </tr>
+            } @empty {
+              <tr>
+                <td class="empty-row" colspan="5">
+                  @if (error()) {
+                    Unable to load subject records. <button class="inline-button" type="button" (click)="loadSubjects()">Retry</button>
+                  } @else {
+                    {{ search.query() ? 'No subjects match your search.' : 'No subjects yet. Add the first subject to get started.' }}
+                  }
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  @if (modalOpen()) {
+    <div class="modal-backdrop" (click)="closeModal()">
+      <section
+        class="modal-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="subject-modal-title"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="modal-heading">
+          <div>
+            <p class="eyebrow">{{ editing() ? 'Update record' : 'New record' }}</p>
+            <h2 id="subject-modal-title">{{ editing() ? 'Edit subject' : 'Add subject' }}</h2>
+          </div>
+          <button class="close-button" type="button" aria-label="Close dialog" (click)="closeModal()">×</button>
+        </div>
+
+        @if (error()) { <div class="alert alert--error" role="alert">{{ error() }}</div> }
+
+        <form #subjectForm="ngForm" (ngSubmit)="save()">
+          <label class="form-field">
+            <span>Subject code</span>
+            <input name="subjectCode" [(ngModel)]="form.subjectCode" maxlength="15" required />
+          </label>
+          <label class="form-field">
+            <span>Subject name</span>
+            <input name="subjectName" [(ngModel)]="form.subjectName" maxlength="100" required />
+          </label>
+          <div class="form-row">
+            <label class="form-field">
+              <span>Maximum marks</span>
+              <input name="maxMarks" type="number" [(ngModel)]="form.maxMarks" min="1" step="1" required />
+            </label>
+            <label class="form-field">
+              <span>Pass marks</span>
+              <input name="passMarks" type="number" [(ngModel)]="form.passMarks" min="0" step="1" required />
+            </label>
+          </div>
+          <div class="modal-actions">
+            <button class="secondary-button" type="button" [disabled]="saving()" (click)="closeModal()">Cancel</button>
+            <button class="primary-button" type="submit" [disabled]="subjectForm.invalid || saving()">
+              {{ saving() ? 'Saving…' : editing() ? 'Save changes' : 'Create subject' }}
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  }
+</section>
