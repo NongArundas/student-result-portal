@@ -1,0 +1,114 @@
+<section class="page feature-page">
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">Student records</p>
+      <h1>Students</h1>
+      <p class="heading-subtitle">Create and update student profiles in your academic records.</p>
+    </div>
+    <button class="primary-button" type="button" (click)="startCreate()">
+      <span aria-hidden="true">＋</span> Add student
+    </button>
+  </div>
+
+  @if (error() && !modalOpen()) {
+    <div class="alert alert--error" role="alert">{{ error() }} <button type="button" (click)="loadStudents()">Retry</button></div>
+  }
+  @if (success()) {
+    <div class="alert alert--success" role="status">{{ success() }}</div>
+  }
+
+  <section class="data-panel">
+    <div class="panel-heading">
+      <div>
+        <h2>Student directory</h2>
+        <p>{{ students().length }} records</p>
+      </div>
+      <span class="search-hint">Filter from the search bar above</span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <caption class="visually-hidden">Student directory</caption>
+        <thead>
+          <tr>
+            <th scope="col">Roll number</th>
+            <th scope="col">Student name</th>
+            <th scope="col">Class</th>
+            <th scope="col">Created</th>
+            <th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (loading()) {
+            <tr><td class="empty-row" colspan="5">Loading students…</td></tr>
+          } @else {
+            @for (student of filteredStudents(); track student.studentId) {
+              <tr>
+                <td><span class="code-chip">{{ student.rollNumber }}</span></td>
+                <td class="primary-cell">{{ student.fullName }}</td>
+                <td>{{ student.className }}</td>
+                <td>{{ student.createdAt ? (student.createdAt | date: 'mediumDate') : '—' }}</td>
+                <td class="actions-cell">
+                  <button class="secondary-button" type="button" (click)="startEdit(student)">Edit</button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td class="empty-row" colspan="5">
+                  @if (error()) {
+                    Unable to load student records. <button class="inline-button" type="button" (click)="loadStudents()">Retry</button>
+                  } @else {
+                    {{ search.query() ? 'No students match your search.' : 'No students yet. Add the first student to get started.' }}
+                  }
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  @if (modalOpen()) {
+    <div class="modal-backdrop" (click)="closeModal()">
+      <section
+        class="modal-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="student-modal-title"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="modal-heading">
+          <div>
+            <p class="eyebrow">{{ editing() ? 'Update record' : 'New record' }}</p>
+            <h2 id="student-modal-title">{{ editing() ? 'Edit student' : 'Add student' }}</h2>
+          </div>
+          <button class="close-button" type="button" aria-label="Close dialog" (click)="closeModal()">×</button>
+        </div>
+
+        @if (error()) { <div class="alert alert--error" role="alert">{{ error() }}</div> }
+
+        <form #studentForm="ngForm" (ngSubmit)="save()">
+          <label class="form-field">
+            <span>Roll number</span>
+            <input name="rollNumber" [(ngModel)]="form.rollNumber" maxlength="20" required />
+          </label>
+          <label class="form-field">
+            <span>Full name</span>
+            <input name="fullName" [(ngModel)]="form.fullName" maxlength="100" required />
+          </label>
+          <label class="form-field">
+            <span>Class</span>
+            <input name="className" [(ngModel)]="form.className" maxlength="20" required />
+          </label>
+          <div class="modal-actions">
+            <button class="secondary-button" type="button" [disabled]="saving()" (click)="closeModal()">Cancel</button>
+            <button class="primary-button" type="submit" [disabled]="studentForm.invalid || saving()">
+              {{ saving() ? 'Saving…' : editing() ? 'Save changes' : 'Create student' }}
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  }
+</section>

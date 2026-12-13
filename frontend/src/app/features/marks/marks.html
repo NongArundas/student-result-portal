@@ -1,0 +1,117 @@
+<section class="page feature-page marks-page">
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">Results management</p>
+      <h1>Marks entry</h1>
+      <p class="heading-subtitle">Create a result or update an existing report entry.</p>
+    </div>
+  </div>
+
+  @if (error()) { <div class="alert alert--error" role="alert">{{ error() }}</div> }
+  @if (success()) { <div class="alert alert--success" role="status">{{ success() }}</div> }
+
+  <section class="entry-layout">
+    <div class="entry-panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">Report records</p>
+          <h2>Enter student marks</h2>
+        </div>
+        <span class="entry-icon" aria-hidden="true">✓</span>
+      </div>
+
+      @if (loading()) {
+        <div class="entry-state" role="status">Loading students and subjects…</div>
+      } @else if (students().length === 0 || subjects().length === 0) {
+        <div class="entry-state">
+          Add at least one student and one subject before entering marks.
+          <a routerLink="/students">Students</a>
+          <a routerLink="/subjects">Subjects</a>
+        </div>
+      } @else {
+        <form #marksForm="ngForm" (ngSubmit)="submit()">
+          <fieldset class="mode-picker">
+            <legend>Action</legend>
+            <label>
+              <input type="radio" name="mode" value="create" [(ngModel)]="mode" />
+              <span>Create new mark</span>
+            </label>
+            <label>
+              <input type="radio" name="mode" value="update" [(ngModel)]="mode" />
+              <span>Update existing mark</span>
+            </label>
+          </fieldset>
+
+          @if (mode === 'update') {
+            <label class="form-field">
+              <span>Report ID <i>Required by the update API</i></span>
+              <input name="reportId" type="number" [(ngModel)]="reportId" min="1" step="1" required />
+            </label>
+          }
+
+          <label class="form-field">
+            <span>Student</span>
+            <select name="rollNumber" [(ngModel)]="rollNumber" required>
+              @for (student of students(); track student.studentId) {
+                <option [value]="student.rollNumber">{{ student.fullName }} · {{ student.rollNumber }}</option>
+              }
+            </select>
+          </label>
+
+          <label class="form-field">
+            <span>Subject</span>
+            <select name="subjectCode" [(ngModel)]="subjectCode" required>
+              @for (subject of subjects(); track subject.subjectId) {
+                <option [value]="subject.subjectCode">{{ subject.subjectName }} · {{ subject.subjectCode }}</option>
+              }
+            </select>
+          </label>
+
+          <div class="form-row">
+            <label class="form-field">
+              <span>Exam term</span>
+              <input name="examTerm" [(ngModel)]="examTerm" maxlength="30" required />
+            </label>
+            <label class="form-field">
+              <span>Marks obtained <i>Max {{ selectedSubject()?.maxMarks ?? 0 }}</i></span>
+              <input
+                name="marksObtained"
+                type="number"
+                [(ngModel)]="marksObtained"
+                min="0"
+                [max]="selectedSubject()?.maxMarks ?? 999.99"
+                step="0.01"
+                required
+              />
+            </label>
+          </div>
+
+          @if (selectedSubject(); as subject) {
+            <div class="subject-hint">
+              <span>{{ subject.subjectCode }}</span>
+              Pass mark: <strong>{{ subject.passMarks }}</strong> / {{ subject.maxMarks }}
+            </div>
+          }
+
+          <button class="primary-button submit-button" type="submit" [disabled]="marksForm.invalid || saving()">
+            {{ saving() ? 'Saving…' : mode === 'create' ? 'Save mark' : 'Update mark' }}
+            <span aria-hidden="true">→</span>
+          </button>
+        </form>
+      }
+    </div>
+
+    <aside class="guidance-card">
+      <span class="guidance-icon" aria-hidden="true">✦</span>
+      <p class="eyebrow">Before you save</p>
+      <h2>Match the report card</h2>
+      <p>Marks are checked against the subject maximum and the selected student and term.</p>
+      <ul>
+        <li>Create a mark once per subject and term.</li>
+        <li>Use the exact term name when building report cards.</li>
+        <li>To update a mark, enter its report ID returned when it was created.</li>
+      </ul>
+      <a routerLink="/dashboard">View a report card <span aria-hidden="true">→</span></a>
+    </aside>
+  </section>
+</section>
