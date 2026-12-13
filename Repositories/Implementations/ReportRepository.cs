@@ -29,11 +29,23 @@ public class ReportRepository(AppDbContext context) : IReportRepository
             .OrderBy(report => report.Subject.SubjectCode)
             .ToListAsync();
 
-    public Task<bool> ExistsAsync(int studentId, int subjectId, string examTerm) =>
-        _context.Reports.AnyAsync(report =>
-            report.StudentId == studentId &&
-            report.SubjectId == subjectId &&
-            report.ExamTerm == examTerm);
+    public Task<bool> ExistsAsync(
+        int studentId,
+        int subjectId,
+        string examTerm,
+        int? excludedReportId = null)
+    {
+        IQueryable<Report> query = _context.Reports
+            .Where(report =>
+                report.StudentId == studentId &&
+                report.SubjectId == subjectId &&
+                report.ExamTerm == examTerm);
+
+        if (excludedReportId.HasValue)
+            query = query.Where(report => report.ReportId != excludedReportId.Value);
+
+        return query.AnyAsync();
+    }
 
     public async Task AddAsync(Report report)
     {

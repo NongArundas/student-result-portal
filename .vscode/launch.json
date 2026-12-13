@@ -1,0 +1,18 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        
+
+        {
+            "name": "C#: StudentResultPortal [http]",
+            "type": "dotnet",
+            "request": "launch",
+            "projectPath": "/run/media/helloarun/34D2B41CD2B3E072/Learning/Coding Practice/C# Learning/StudentResultPortal/StudentResultPortal/StudentResultPortal.csproj",
+            "launchProfileName": "http",
+            "launchConfigurationId": "http"
+        }
+    ]
+}

@@ -1,13 +1,14 @@
 using StudentResultPortal.DTOs.Students;
 using StudentResultPortal.Models;
 using StudentResultPortal.Repositories.Interfaces;
+using StudentResultPortal.Services.Exceptions;
 using StudentResultPortal.Services.Interfaces;
 
-namespace StudentResultPortal.Services;
+namespace StudentResultPortal.Services.Implementations;
 
 public class StudentService(IStudentRepository studentRepository) : IStudentService
 {
-    public async Task<IReadOnlyList<StudentResponse>> GetAllAsync(string? className = null)
+    public async Task<IEnumerable<StudentResponse>> GetAllAsync(string? className = null)
     {
         var students = await studentRepository.GetAllAsync(className);
         return students.Select(ToResponse).ToList();
@@ -15,46 +16,46 @@ public class StudentService(IStudentRepository studentRepository) : IStudentServ
 
     public async Task<StudentResponse?> GetByRollNumberAsync(string rollNumber)
     {
-        var student = await studentRepository.GetByRollNumberAsync(rollNumber);
+        var student = await studentRepository.GetByRollNumberAsync(rollNumber.Trim());
         return student is null ? null : ToResponse(student);
     }
 
     public async Task<StudentResponse> CreateAsync(CreateStudentRequest request)
     {
-        if (await studentRepository.ExistsByRollNumberAsync(request.RollNumber))
-            throw new InvalidOperationException(
-                $"A student with roll number '{request.RollNumber}' already exists.");
+        var rollNumber = request.RollNumber.Trim();
+        if (await studentRepository.ExistsByRollNumberAsync(rollNumber))
+            throw new DuplicateStudentException(rollNumber);
 
         var student = new Student
         {
-            RollNumber = request.RollNumber,
-            FullName = request.FullName,
-            ClassName = request.ClassName
+            RollNumber = rollNumber,
+            FullName = request.FullName.Trim(),
+            ClassName = request.ClassName.Trim()
         };
 
         await studentRepository.CreateAsync(student);
         return ToResponse(student);
     }
 
-    public async Task<StudentResponse> UpdateAsync(
+    public async Task<StudentResponse?> UpdateAsync(
         string currentRollNumber,
         UpdateStudentRequest request)
     {
-        var student = await studentRepository.GetByRollNumberAsync(currentRollNumber)
-            ?? throw new KeyNotFoundException(
-                $"Student with roll number '{currentRollNumber}' was not found.");
+        var student = await studentRepository.GetByRollNumberAsync(currentRollNumber.Trim());
+        if (student is null)
+            return null;
 
+        var newRollNumber = request.RollNumber.Trim();
         if (await studentRepository.ExistsByRollNumberAsync(
-                request.RollNumber,
+                newRollNumber,
                 student.StudentId))
         {
-            throw new InvalidOperationException(
-                $"A student with roll number '{request.RollNumber}' already exists.");
+            throw new DuplicateStudentException(newRollNumber);
         }
 
-        student.RollNumber = request.RollNumber;
-        student.FullName = request.FullName;
-        student.ClassName = request.ClassName;
+        student.RollNumber = newRollNumber;
+        student.FullName = request.FullName.Trim();
+        student.ClassName = request.ClassName.Trim();
 
         await studentRepository.UpdateAsync(student);
         return ToResponse(student);
