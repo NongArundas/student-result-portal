@@ -4,15 +4,17 @@
     // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
     "version": "0.2.0",
     "configurations": [
-        
-
         {
-            "name": "C#: StudentResultPortal [http]",
-            "type": "dotnet",
+            "name": ".NET Launch (StudentResultPortal)",
+            "type": "coreclr",
             "request": "launch",
-            "projectPath": "/run/media/helloarun/34D2B41CD2B3E072/Learning/Coding Practice/C# Learning/StudentResultPortal/StudentResultPortal/StudentResultPortal.csproj",
-            "launchProfileName": "http",
-            "launchConfigurationId": "http"
+            "preLaunchTask": "build-backend",
+            "program": "${workspaceFolder}/backend/bin/Debug/net10.0/StudentResultPortal.dll",
+            "cwd": "${workspaceFolder}/backend",
+            "env": {
+                "ASPNETCORE_ENVIRONMENT": "Development",
+                "ASPNETCORE_URLS": "http://localhost:5199"
+            }
         }
     ]
 }

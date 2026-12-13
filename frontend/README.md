@@ -20,6 +20,7 @@ refresh the static preview.
 In another terminal, start the API from the repository root:
 
 ```bash
+cd backend
 dotnet run --launch-profile http
 ```
 
